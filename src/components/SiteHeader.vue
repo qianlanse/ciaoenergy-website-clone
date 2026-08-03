@@ -10,6 +10,7 @@ import {
   SCROLL_PROGRESS_EVENT,
   type ScrollProgressEventDetail,
 } from '../events/scrollProgress'
+import { blockPlaceholderNavigation } from '../utils/placeholderLink'
 
 /** Ciao Energy 原始 Logo 资源地址 */
 const logoUrl =
@@ -448,20 +449,24 @@ onUnmounted(() => {
 
             <!-- 以下是移动菜单附加信息模块 -->
             <div class="menu-popover__mobile-bottom">
-              <a class="menu-popover__mobile-contact" href="mailto:contact@ciaoenergy.com">
+              <a
+                class="menu-popover__mobile-contact"
+                href="###"
+                @click="blockPlaceholderNavigation"
+              >
                 CONTACT
               </a>
               <div class="menu-popover__socials">
-                <a href="https://www.tiktok.com/@ciaoenergy" target="_blank" rel="noreferrer">TIKTOK</a>
+                <a href="###" @click="blockPlaceholderNavigation">TIKTOK</a>
                 <span>© 2026 CIAO ENERGY</span>
-                <a href="https://www.instagram.com/ciaoenergy" target="_blank" rel="noreferrer">INSTAGRAM</a>
+                <a href="###" @click="blockPlaceholderNavigation">INSTAGRAM</a>
               </div>
             </div>
           </nav>
         </div>
 
         <!-- 以下是 CONTACT 逐字翻转按钮模块 -->
-        <a class="contact-link" href="mailto:contact@ciaoenergy.com">
+        <a class="contact-link" href="###" @click="blockPlaceholderNavigation">
           <span class="contact-link__text">
             <span class="contact-link__layer contact-link__layer--top">
               <i

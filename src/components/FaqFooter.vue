@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { blockPlaceholderNavigation } from '../utils/placeholderLink'
 
 /** 常见问题数据结构 */
 interface FaqItem {
@@ -71,11 +72,11 @@ const newsletterMessage = ref('')
 const footerSocialLinks = {
   tiktok: {
     label: 'TIKTOK',
-    href: 'https://www.tiktok.com/@ciaoenergy',
+    href: '###',
   },
   instagram: {
     label: 'INSTAGRAM',
-    href: 'https://www.instagram.com/ciaoenergy',
+    href: '###',
   },
 } as const
 
@@ -207,7 +208,7 @@ const submitNewsletter = () => {
         </p>
         <p class="faq-footer__consent">
           En vous inscrivant vous acceptez notre
-          <a href="/politique-de-confidentialite">politique de confidentialité</a>
+          <a href="###" @click="blockPlaceholderNavigation">politique de confidentialité</a>
         </p>
       </div>
     </div>
@@ -220,9 +221,8 @@ const submitNewsletter = () => {
         <a
           class="faq-footer__social"
           :href="footerSocialLinks.tiktok.href"
-          target="_blank"
-          rel="noreferrer"
           :aria-label="footerSocialLinks.tiktok.label"
+          @click="blockPlaceholderNavigation"
         >
           <span class="faq-footer__social-text" aria-hidden="true">
             <span class="faq-footer__social-layer faq-footer__social-layer--top">
@@ -244,16 +244,15 @@ const submitNewsletter = () => {
           </span>
         </a>
         <nav class="faq-footer__legal" aria-label="Liens légaux">
-          <a href="/mentions-legales">Mentions légales</a>
-          <a href="/cgu">CGU</a>
-          <a href="/politique-de-confidentialite">Politique de confidentialite</a>
+          <a href="###" @click="blockPlaceholderNavigation">Mentions légales</a>
+          <a href="###" @click="blockPlaceholderNavigation">CGU</a>
+          <a href="###" @click="blockPlaceholderNavigation">Politique de confidentialite</a>
         </nav>
         <a
           class="faq-footer__social"
           :href="footerSocialLinks.instagram.href"
-          target="_blank"
-          rel="noreferrer"
           :aria-label="footerSocialLinks.instagram.label"
+          @click="blockPlaceholderNavigation"
         >
           <span class="faq-footer__social-text" aria-hidden="true">
             <span class="faq-footer__social-layer faq-footer__social-layer--top">
@@ -297,13 +296,13 @@ const submitNewsletter = () => {
 .faq-footer__loop-spacer {
   position: relative;
   z-index: 2;
-  height: 100svh;
+  height: 125svh;
   pointer-events: none;
 }
 
-/* 原站 Newsletter 后保留更长的伪首屏回场距离，用于同步顶部总进度 */
+/* 原站最后两段使用相同的 125svh，使 3D 状态先完整回到首屏再发生无感回绕 */
 #loop-end {
-  height: 165.5svh;
+  height: 125svh;
 }
 
 .faq-footer__faq {

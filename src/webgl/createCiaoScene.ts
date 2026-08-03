@@ -709,6 +709,9 @@ export const createCiaoScene = (container: HTMLElement, options: CiaoSceneOption
   /** 尾部首屏衔接守卫解锁计时器 */
   let loopSnapTimerId: number | undefined
 
+  /** 上一帧无限滚动包裹后的页面位置 */
+  let lastLoopScrollPosition = 0
+
   /** 逐屏滚动解锁计时器 */
   let pageScrollTimerId: number | undefined
 
@@ -870,16 +873,60 @@ export const createCiaoScene = (container: HTMLElement, options: CiaoSceneOption
     startY: 0,
   }
 
+  /** 首屏向上越界手势的触摸起点 */
+  let homeBoundaryTouchStartY = 0
+
   /** 射线检测器 */
   const raycaster = new THREE.Raycaster()
 
   /** 射线检测使用的标准化坐标 */
   const mouse = new THREE.Vector2()
 
+  /**
+   * 在 Lenis 接收输入前阻止首屏向上滚动，避免无限滚动反向进入尾屏
+   * @param event 滚轮事件
+   */
+  const blockHomeReverseWheel = (event: WheelEvent) => {
+    if (event.ctrlKey || event.deltaY >= 0) return
+    if (wrappedScrollPosition > 1) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+
+  /**
+   * 记录首屏边界判断使用的触摸起点
+   * @param event 触摸开始事件
+   */
+  const handleHomeBoundaryTouchStart = (event: TouchEvent) => {
+    homeBoundaryTouchStartY = event.touches[0]?.clientY ?? 0
+  }
+
+  /**
+   * 在 Lenis 接收输入前阻止首屏向下拉动导致反向进入尾屏
+   * @param event 触摸移动事件
+   */
+  const blockHomeReverseTouch = (event: TouchEvent) => {
+    const currentY = event.touches[0]?.clientY
+    if (currentY === undefined || currentY <= homeBoundaryTouchStartY) return
+    if (wrappedScrollPosition > 1) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+
+  window.addEventListener('wheel', blockHomeReverseWheel, { capture: true, passive: false })
+  window.addEventListener('touchstart', handleHomeBoundaryTouchStart, {
+    capture: true,
+    passive: true,
+  })
+  window.addEventListener('touchmove', blockHomeReverseTouch, {
+    capture: true,
+    passive: false,
+  })
+
   /** 带首尾边界的平滑滚动控制器 */
   const lenis = new Lenis({
     autoRaf: false,
-    infinite: false,
+    infinite: true,
     syncTouch: true,
   })
 
@@ -1415,7 +1462,7 @@ export const createCiaoScene = (container: HTMLElement, options: CiaoSceneOption
     const fullGammeActivationTop = Math.max(fullGammeTop - window.innerHeight, argumentTop)
     const enterSoundThreshold = Math.max(heroHeight * 0.03, 24)
     const goingDown = event.animatedScroll > lastSoundScrollPosition
-    wrappedScrollPosition = maxScroll > 0 ? clamp(event.animatedScroll, 0, maxScroll) : 0
+    wrappedScrollPosition = maxScroll > 0 ? wrap(event.animatedScroll, 0, maxScroll) : 0
     const distanceToHome = Math.abs(wrappedScrollPosition)
     scrollProgress = clamp(distanceToHome / heroHeight, 0, 1)
     options.onScrollProgress(maxScroll > 0 ? wrappedScrollPosition / maxScroll : 0)
@@ -1484,26 +1531,41 @@ export const createCiaoScene = (container: HTMLElement, options: CiaoSceneOption
     const delta = Math.min((tick - previousTime) / 1000, 0.05)
     previousTime = tick
 
+    /** 与原站一致地钳制首页向上的越界滚动 */
+    if (lenis.targetScroll < 0) {
+      lenis.targetScroll = 0
+      lenis.animatedScroll = 0
+    }
+
     lenis.raf(tick)
 
     const maxScroll = lenis.dimensions.scrollHeight - lenis.dimensions.height
-    if (!pointer.prevent) {
-      /** 尾部伪首屏抵达后立即回到真实首屏，让顶部进度亮点停在左端 */
-      const hasReachedLoopEnd =
-        maxScroll > 0 && wrappedScrollPosition >= maxScroll - 1 && !isLoopSnapping
+    const currentLoopScrollPosition = wrappedScrollPosition
+    if (pointer.prevent) {
+      lastLoopScrollPosition = currentLoopScrollPosition
+    } else {
+      /**
+       * Lenis 在末屏自然包裹到首页时，3D 已经回到首屏状态；这里只补一段
+       * 1.2 秒 cubic-out 对齐，让 DOM 与虚拟滚动坐标无感归零。
+       */
+      const hasWrappedToHome =
+        maxScroll > 0 &&
+        lastLoopScrollPosition - currentLoopScrollPosition > maxScroll * 0.6 &&
+        !isLoopSnapping
 
-      if (hasReachedLoopEnd) {
+      if (hasWrappedToHome) {
         isLoopSnapping = true
         lenis.scrollTo(0, {
-          immediate: true,
-          force: true,
+          duration: 1.2,
+          lock: true,
+          easing: easeCubicOut,
         })
-        wrappedScrollPosition = 0
         window.clearTimeout(loopSnapTimerId)
         loopSnapTimerId = window.setTimeout(() => {
           isLoopSnapping = false
-        }, 120)
+        }, 1300)
       }
+      lastLoopScrollPosition = currentLoopScrollPosition
     }
 
     const state = introState ?? getScrollSceneState(wrappedScrollPosition)
@@ -1781,6 +1843,9 @@ export const createCiaoScene = (container: HTMLElement, options: CiaoSceneOption
     lenis.destroy()
     window.removeEventListener('click', handleAnchorClick)
     window.removeEventListener('click', handleClick)
+    window.removeEventListener('wheel', blockHomeReverseWheel, true)
+    window.removeEventListener('touchstart', handleHomeBoundaryTouchStart, true)
+    window.removeEventListener('touchmove', blockHomeReverseTouch, true)
     window.removeEventListener('wheel', handleWheelPaging, true)
     window.removeEventListener('touchstart', handleTouchStartPaging, true)
     window.removeEventListener('touchmove', handleTouchMovePaging, true)
