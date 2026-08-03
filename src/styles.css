@@ -1,0 +1,301 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Geist';
+  src: url('https://cdn.prod.website-files.com/69fb53371d5b8e9c3f4e4c69/6a17254d942eb32e84bde0f0_Geist-Regular.woff2')
+    format('woff2');
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'Geist';
+  src: url('https://cdn.prod.website-files.com/69fb53371d5b8e9c3f4e4c69/6a0d6cd3df7330778e84acee_Geist-Light.woff2')
+    format('woff2');
+  font-display: swap;
+  font-style: normal;
+  font-weight: 300;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('https://cdn.prod.website-files.com/69fb53371d5b8e9c3f4e4c69/6a0b0eef462d20ff07b9cbe9_GeistMono-Regular.woff2')
+    format('woff2');
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'Franklin Gothic ATF';
+  src: url('https://cdn.prod.website-files.com/69fb53371d5b8e9c3f4e4c69/6a0b3ae273b9c591afba279f_Franklin_Gothic_ATF_Black_Italic.woff2')
+    format('woff2');
+  font-display: swap;
+  font-style: italic;
+  font-weight: 900;
+}
+
+:root {
+  color: #fff;
+  background: transparent;
+  font-family: 'Geist', Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: geometricPrecision;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  background: transparent;
+  font-size: clamp(0.875rem, 0.833vw, 1rem);
+}
+
+html.is-loading,
+html.is-loading body {
+  overflow: hidden;
+}
+
+body {
+  --taste-primary: #3d2b68;
+  --taste-secondary: #9089d3;
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  background: #000;
+}
+
+body.is-loop-return-active .faq-footer {
+  opacity: 0;
+  visibility: hidden;
+}
+
+body::after {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    88.85% 121.19% at 43.49% 112.49%,
+    var(--taste-secondary) 4.96%,
+    var(--taste-primary) 54.38%,
+    #000 93.49%
+  );
+  content: '';
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+body.is-profile-active::after {
+  opacity: 1;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  color: #000;
+  background: #fff;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+.site-main {
+  position: relative;
+  overflow: clip;
+  background: transparent;
+}
+
+.hud-gradient-overlay {
+  position: fixed;
+  z-index: 1;
+  top: -10%;
+  left: -10%;
+  width: 120%;
+  height: 120%;
+  pointer-events: none;
+  background-image: linear-gradient(180deg, transparent, transparent 70%, #000 95%);
+  filter: blur(1rem);
+  transition: opacity 0.5s ease-in-out;
+}
+
+body.is-argument-active .hud-gradient-overlay {
+  opacity: 0;
+}
+
+.display-heading {
+  margin: 0;
+  font-family: 'Franklin Gothic ATF', Arial, sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 0.8;
+  text-transform: uppercase;
+}
+
+.mono-label {
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.loader-screen {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #000;
+}
+
+.loader-screen__logo {
+  width: clamp(7rem, 12vw, 12rem);
+  filter: brightness(0) invert(1);
+}
+
+.loader-screen__track {
+  position: absolute;
+  right: 8vw;
+  bottom: 8vh;
+  left: 8vw;
+  height: 1px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 16%);
+}
+
+.loader-screen__track span {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transition: width 80ms linear;
+}
+
+.loader-screen__value {
+  position: absolute;
+  right: 8vw;
+  bottom: calc(8vh + 1rem);
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+}
+
+.loader-leave-active {
+  transition:
+    opacity 0.7s cubic-bezier(0.77, 0, 0.18, 1),
+    visibility 0.7s;
+}
+
+.loader-leave-to {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.hud-frame {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  padding-top: 8rem;
+  padding-bottom: clamp(2rem, 2vw, 3rem);
+  color: rgb(255 255 255 / 50%);
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.hud-frame__container {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  height: 100%;
+  padding-inline: 4vw;
+}
+
+.hud-frame__left,
+.hud-frame__right {
+  display: flex;
+  flex-flow: column;
+  gap: clamp(3rem, 3.5vw, 5rem);
+}
+
+.hud-frame__left-top,
+.hud-frame__left-bottom {
+  display: flex;
+  flex: 1;
+  flex-flow: column;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.hud-frame__left-bottom {
+  position: relative;
+}
+
+.hud-frame__left-bottom-top {
+  display: flex;
+  flex-flow: column;
+  gap: clamp(2rem, 2vw, 3rem);
+}
+
+.hud-frame__right {
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.hud-frame__right-top,
+.hud-frame__right-bottom {
+  display: flex;
+  flex: 0 auto;
+  flex-flow: column;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.hud-frame__right-top {
+  gap: clamp(3rem, 3.5vw, 5rem);
+}
+
+.hud-frame__right-bottom {
+  position: relative;
+  gap: clamp(3.5rem, 4vw, 6rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
